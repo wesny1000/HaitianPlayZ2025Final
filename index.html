@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HaitianPlayZ Navegador</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --bg-primary: #2c3e50;
+            --bg-secondary: #1a2530;
+            --bg-container: #34495e;
+            --bg-item: #3c5064;
+            --bg-item-hover: #44546d;
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0aec0;
+            --accent-primary: #3498db;
+            --accent-secondary: #e74c3c;
+            --shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.light-mode {
+            --bg-primary: #f0f0f0;
+            --bg-secondary: #e0e0e0;
+            --bg-container: #ffffff;
+            --bg-item: #f5f5f5;
+            --bg-item-hover: #e8e8e8;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --accent-primary: #2980b9;
+            --accent-secondary: #c0392b;
+            --shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+        }
+        
+        /* Header */
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--bg-item);
+        }
+        
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .logo {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo span {
+            color: var(--accent-secondary);
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: -5px;
+            margin-left: 5px;
+        }
+        
+        .theme-toggle {
+            margin-right: 15px;
+            background: var(--bg-item);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+        }
+        
+        .language-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .language-btn {
+            background: var(--bg-item);
+            border: none;
+            color: var(--text-secondary);
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .language-btn.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+        
+        .language-btn:hover {
+            background: var(--bg-item-hover);
+        }
+        
+        /* Barra de búsqueda */
+        .search-container {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            display: flex;
+            max-width: 700px;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+            border-radius: 30px;
+            overflow: hidden;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            font-size: 1rem;
+            background: var(--bg-container);
+            color: var(--text-primary);
+        }
+        
+        .search-input::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .search-button {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        
+        .search-button:hover {
+            background: #2980b9;
+        }
+        
+        /* Panel principal */
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Secciones deslizables */
+        .sections-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 15px;
+        }
+        
+        .section {
+            background: var(--bg-container);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .section:active {
+            cursor: grabbing;
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+        
+        .section.dragging {
+            opacity: 0.8;
+            background: var(--bg-item-hover);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--bg-item);
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+        }
+        
+        .section-handle {
+            cursor: move;
+            padding: 5px;
+            color: var(--text-secondary);
+        }
+        
+        .add-section-btn {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+        
+        .add-section-btn:hover {
+            background: #2980b9;
+        }
+        
+        .delete-section {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: var(--accent-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .delete-section:hover {
+            opacity: 1;
+        }
+        
+        /* Sección estilo Netflix */
+        .netflix-section {
+            background: #1e2a38;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            cursor: grab;
+        }
+        
+        .netflix-section:active {
+            cursor: grabbing;
+        }
+        
+        .netflix-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .netflix-title {
+            font-size: 1.5rem;
+            color: #e50914;
+            font-weight: bold;
+        }
+        
+        .netflix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+        }
+        
+        .netflix-item {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .netflix-item:hover {
+            transform: scale(1.05);
+            z-index: 2;
+        }
+        
+        .netflix-thumb {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .netflix-item-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            padding: 10px;
+            color: white;
+        }
+        
+        .netflix-item-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .netflix-item-desc {
+            font-size: 0.8rem;
+            color: #ddd;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Panel de páginas abiertas */
+        .pages-panel {
+            background: var(--bg-container);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: var(--shadow);
+            min-height: 400px;
+        }
+        
+        .pages-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--bg-item);
+        }
+        
+        .open-pages {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .page-item {
+            background: var(--bg-item);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+        
+        .page-item i {
+            color: var(--accent-primary);
+        }
+        
+        /* Accesos rápidos - MODIFICADO PARA ICONOS REDONDOS */
+        .quick-icons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 20px;
+            justify-items: center;
+        }
+        
+        .icon-item {
+            background: var(--bg-item);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            padding: 0;
+        }
+        
+        .icon-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            background: var(--bg-item-hover);
+        }
+        
+        .icon-item i {
+            font-size: 1.8rem;
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .icon-item .icon-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .icon-item span {
+            font-size: 0.75rem;
+            display: block;
+            margin-top: 8px;
+            text-align: center;
+            max-width: 90px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-primary);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2px 6px;
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .icon-item:hover span {
+            opacity: 1;
+        }
+        
+        .delete-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            color: var(--accent-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .delete-icon:hover {
+            opacity: 1;
+        }
+        
+        /* Tendencias */
+        .trending-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background: var(--bg-item);
+            cursor: pointer;
+            transition: background 0.3s;
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .trending-item:hover {
+            background: var(--bg-item-hover);
+        }
+        
+        .trending-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        
+        .trending-content {
+            flex: 1;
+        }
+        
+        .trending-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+        
+        .trending-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        
+        .trending-source {
+            font-size: 0.8rem;
+            color: var(--accent-primary);
+        }
+        
+        .delete-trend {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: var(--accent-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .delete-trend:hover {
+            opacity: 1;
+        }
+        
+        /* Modal de edición */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: var(--bg-container);
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal h3 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--bg-item);
+            border-radius: 5px;
+            font-size: 1rem;
+            background: var(--bg-item);
+            color: var(--text-primary);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .form-actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .cancel-btn {
+            background: var(--accent-secondary);
+            color: white;
+        }
+        
+        .save-btn {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        /* Botón para agregar sección */
+        .add-section-container {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .add-section-main {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .add-section-main:hover {
+            background: #2980b9;
+        }
+        
+        /* Panel de funcionalidades adicionales */
+        .features-panel {
+            background: var(--bg-container);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+        }
+        
+        .features-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--bg-item);
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+        
+        .feature-item {
+            background: var(--bg-item);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .feature-item:hover {
+            background: var(--bg-item-hover);
+            transform: translateY(-3px);
+        }
+        
+        .feature-item i {
+            font-size: 1.5rem;
+            color: var(--accent-primary);
+            margin-bottom: 10px;
+        }
+        
+        .feature-item span {
+            font-size: 0.9rem;
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .netflix-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .quick-icons {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+            
+            .icon-item {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .icon-item i {
+                font-size: 1.5rem;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-box {
+                flex-direction: column;
+                border-radius: 10px;
+            }
+            
+            .search-input {
+                border-radius: 10px 10px 0 0;
+            }
+            
+            .search-button {
+                border-radius: 0 0 10px 10px;
+            }
+            
+            .trending-item {
+                flex-direction: column;
+            }
+            
+            .trending-img {
+                width: 100%;
+                height: 150px;
+            }
+            
+            .netflix-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .netflix-thumb {
+                height: 180px;
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">
+                    Haitian<span>PlayZ</span>
+                </div>
+                <div class="subtitle" data-translate="navegador">navegador</div>
+            </div>
+            <div style="display: flex; align-items: center;">
+                <button class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="language-selector">
+                    <button class="language-btn active" data-lang="es">ES</button>
+                    <button class="language-btn" data-lang="fr">FR</button>
+                    <button class="language-btn" data-lang="ht">HT</button>
+                    <button class="language-btn" data-lang="en">EN</button>
+                </div>
+            </div>
+        </header>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" class="search-input" data-translate-placeholder="Buscar en la web..." placeholder="Buscar en la web...">
+                <button class="search-button"><i class="fas fa-search"></i> <span data-translate="Buscar">Buscar</span></button>
+            </div>
+        </div>
+        
+        <div class="main-panel">
+            <div class="sections-container" id="sections-container">
+                <!-- Las secciones se generarán dinámicamente con JavaScript -->
+            </div>
+        </div>
+        
+        <div class="add-section-container">
+            <button class="add-section-main" id="add-new-section">
+                <i class="fas fa-plus"></i> <span data-translate="Agregar Nueva Sección">Agregar Nueva Sección</span>
+            </button>
+        </div>
+        
+        <div class="pages-panel">
+            <div class="pages-header">
+                <h2 data-translate="Páginas abiertas">Páginas abiertas</h2>
+                <button class="edit-button" id="clear-pages"><i class="fas fa-trash"></i> <span data-translate="Limpiar">Limpiar</span></button>
+            </div>
+            <div class="open-pages" id="open-pages">
+                <div class="page-item">
+                    <i class="fas fa-globe"></i>
+                    <span data-translate="Las páginas se abrirán automáticamente aquí">Las páginas se abrirán automáticamente aquí</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="features-panel">
+            <div class="features-header">
+                <h2 data-translate="Funcionalidades">Funcionalidades</h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-item" id="history-btn">
+                    <i class="fas fa-history"></i>
+                    <span data-translate="Historial">Historial</span>
+                </div>
+                <div class="feature-item" id="bookmarks-btn">
+                    <i class="fas fa-bookmark"></i>
+                    <span data-translate="Marcadores">Marcadores</span>
+                </div>
+                <div class="feature-item" id="downloads-btn">
+                    <i class="fas fa-download"></i>
+                    <span data-translate="Descargas">Descargas</span>
+                </div>
+                <div class="feature-item" id="settings-btn">
+                    <i class="fas fa-cog"></i>
+                    <span data-translate="Configuración">Configuración</span>
+                </div>
+                <div class="feature-item" id="privacy-btn">
+                    <i class="fas fa-user-shield"></i>
+                    <span data-translate="Privacidad">Privacidad</span>
+                </div>
+                <div class="feature-item" id="extensions-btn">
+                    <i class="fas fa-puzzle-piece"></i>
+                    <span data-translate="Extensiones">Extensiones</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para autenticación -->
+    <div class="modal" id="auth-modal">
+        <div class="modal-content">
+            <h3 data-translate="Autenticación Requerida">Autenticación Requerida</h3>
+            <div class="form-group">
+                <label for="auth-code" data-translate="Código de Seguridad">Código de Seguridad</label>
+                <input type="password" id="auth-code" data-translate-placeholder="Ingresa el código de seguridad" placeholder="Ingresa el código de seguridad">
+            </div>
+            <div class="form-actions">
+                <button class="cancel-btn" id="cancel-auth" data-translate="Cancelar">Cancelar</button>
+                <button class="save-btn" id="confirm-auth" data-translate="Confirmar">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar iconos -->
+    <div class="modal" id="icon-modal">
+        <div class="modal-content">
+            <h3 data-translate="Agregar Nuevo Acceso Rápido">Agregar Nuevo Acceso Rápido</h3>
+            <div class="form-group">
+                <label for="icon-name" data-translate="Nombre (opcional)">Nombre (opcional)</label>
+                <input type="text" id="icon-name" data-translate-placeholder="Nombre del icono (opcional)" placeholder="Nombre del icono (opcional)">
+            </div>
+            <div class="form-group">
+                <label for="icon-url" data-translate="URL">URL</label>
+                <input type="text" id="icon-url" placeholder="https://ejemplo.com" required>
+            </div>
+            <div class="form-group">
+                <label for="icon-type" data-translate="Tipo de Icono">Tipo de Icono</label>
+                <select id="icon-type">
+                    <option value="fab fa-google">Google</option>
+                    <option value="fab fa-facebook">Facebook</option>
+                    <option value="fab fa-youtube">YouTube</option>
+                    <option value="fab fa-twitter">Twitter</option>
+                    <option value="fas fa-envelope">Email</option>
+                    <option value="fas fa-newspaper">Noticias</option>
+                    <option value="fas fa-shopping-cart">Tienda</option>
+                    <option value="fas fa-film">Películas</option>
+                    <option value="fas fa-music">Música</option>
+                    <option value="fas fa-gamepad">Juegos</option>
+                    <option value="custom">Personalizado</option>
+                    <option value="image-url">URL de imagen</option>
+                </select>
+            </div>
+            <div class="form-group" id="custom-icon-group" style="display: none;">
+                <label for="custom-icon" data-translate="Clase de Icono Personalizado">Clase de Icono Personalizado</label>
+                <input type="text" id="custom-icon" placeholder="fas fa-star">
+            </div>
+            <div class="form-group" id="image-url-group" style="display: none;">
+                <label for="image-url" data-translate="URL de la Imagen">URL de la Imagen</label>
+                <input type="text" id="image-url" placeholder="https://ejemplo.com/imagen.jpg">
+            </div>
+            <div class="form-actions">
+                <button class="cancel-btn" id="cancel-icon" data-translate="Cancelar">Cancelar</button>
+                <button class="save-btn" id="save-icon" data-translate="Guardar">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar tendencias -->
+    <div class="modal" id="trend-modal">
+        <div class="modal-content">
+            <h3 data-translate="Agregar Nueva Tendencia">Agregar Nueva Tendencia</h3>
+            <div class="form-group">
+                <label for="trend-title" data-translate="Título">Título</label>
+                <input type="text" id="trend-title" data-translate-placeholder="Título" placeholder="Título">
+            </div>
+            <div class="form-group">
+                <label for="trend-desc" data-translate="Descripción">Descripción</label>
+                <textarea id="trend-desc" data-translate-placeholder="Descripción" placeholder="Descripción"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="trend-source" data-translate="Fuente">Fuente</label>
+                <input type="text" id="trend-source" data-translate-placeholder="Fuente" placeholder="Fuente">
+            </div>
+            <div class="form-group">
+                <label for="trend-url" data-translate="URL">URL</label>
+                <input type="text" id="trend-url" placeholder="https://ejemplo.com">
+            </div>
+            <div class="form-actions">
+                <button class="cancel-btn" id="cancel-trend" data-translate="Cancelar">Cancelar</button>
+                <button class="save-btn" id="save-trend" data-translate="Guardar">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar sección -->
+    <div class="modal" id="section-modal">
+        <div class="modal-content">
+            <h3 data-translate="Crear Nueva Sección">Crear Nueva Sección</h3>
+            <div class="form-group">
+                <label for="section-title" data-translate="Título de la Sección">Título de la Sección</label>
+                <input type="text" id="section-title" data-translate-placeholder="Ej: Películas, Juegos, Noticias" placeholder="Ej: Películas, Juegos, Noticias">
+            </div>
+            <div class="form-group">
+                <label for="section-type" data-translate="Tipo de Sección">Tipo de Sección</label>
+                <select id="section-type">
+                    <option value="quick" data-translate="Accesos Rápidos">Accesos Rápidos</option>
+                    <option value="trending" data-translate="Tendencias">Tendencias</option>
+                    <option value="netflix" data-translate="Estilo Netflix">Estilo Netflix</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="cancel-btn" id="cancel-section" data-translate="Cancelar">Cancelar</button>
+                <button class="save-btn" id="save-section" data-translate="Crear Sección">Crear Sección</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar elemento Netflix -->
+    <div class="modal" id="netflix-modal">
+        <div class="modal-content">
+            <h3 data-translate="Agregar Contenido a Netflix">Agregar Contenido a Netflix</h3>
+            <div class="form-group">
+                <label for="netflix-title" data-translate="Título">Título</label>
+                <input type="text" id="netflix-title" data-translate-placeholder="Título de la película/serie" placeholder="Título de la película/serie">
+            </div>
+            <div class="form-group">
+                <label for="netflix-desc" data-translate="Descripción">Descripción</label>
+                <textarea id="netflix-desc" data-translate-placeholder="Descripción" placeholder="Descripción"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="netflix-image" data-translate="URL de la Imagen">URL de la Imagen</label>
+                <input type="text" id="netflix-image" placeholder="https://res.cloudinary.com/dzdufqcem/image/upload/v1638743196/sample.jpg">
+            </div>
+            <div class="form-group">
+                <label for="netflix-url" data-translate="URL">URL</label>
+                <input type="text" id="netflix-url" placeholder="https://ejemplo.com">
+            </div>
+            <div class="form-actions">
+                <button class="cancel-btn" id="cancel-netflix" data-translate="Cancelar">Cancelar</button>
+                <button class="save-btn" id="save-netflix" data-translate="Guardar">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para funcionalidades adicionales -->
+    <div class="modal" id="feature-modal">
+        <div class="modal-content">
+            <h3 id="feature-modal-title">Funcionalidad</h3>
+            <div id="feature-modal-content">
+                <!-- El contenido se generará dinámicamente según la funcionalidad -->
+            </div>
+            <div class="form-actions">
+                <button class="cancel-btn" id="cancel-feature" data-translate="Cerrar">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Traducciones
+        const translations = {
+            es: {
+                "navegador": "navegador",
+                "Buscar en la web...": "Buscar en la web...",
+                "Buscar": "Buscar",
+                "Recomendados para ti": "Recomendados para ti",
+                "Agregar": "Agregar",
+                "Páginas abiertas": "Páginas abiertas",
+                "Limpiar": "Limpiar",
+                "Las páginas se abrirán automáticamente aquí": "Las páginas se abrirán automáticamente aquí",
+                "Agregar Nueva Sección": "Agregar Nueva Sección",
+                "Autenticación Requerida": "Autenticación Requerida",
+                "Código de Seguridad": "Código de Seguridad",
+                "Ingresa el código de seguridad": "Ingresa el código de seguridad",
+                "Cancelar": "Cancelar",
+                "Confirmar": "Confirmar",
+                "Agregar Nuevo Acceso Rápido": "Agregar Nuevo Acceso Rápido",
+                "Nombre (opcional)": "Nombre (opcional)",
+                "Nombre del icono (opcional)": "Nombre del icono (opcional)",
+                "URL": "URL",
+                "Tipo de Icono": "Tipo de Icono",
+                "Clase de Icono Personalizado": "Clase de Icono Personalizado",
+                "URL de la Imagen": "URL de la Imagen",
+                "Guardar": "Guardar",
+                "Agregar Nueva Tendencia": "Agregar Nueva Tendencia",
+                "Título": "Título",
+                "Descripción": "Descripción",
+                "Fuente": "Fuente",
+                "Crear Nueva Sección": "Crear Nueva Sección",
+                "Título de la Sección": "Título de la Sección",
+                "Ej: Películas, Juegos, Noticias": "Ej: Películas, Juegos, Noticias",
+                "Tipo de Sección": "Tipo de Sección",
+                "Accesos Rápidos": "Accesos Rápidos",
+                "Tendencias": "Tendencias",
+                "Estilo Netflix": "Estilo Netflix",
+                "Crear Sección": "Crear Sección",
+                "Agregar Contenido a Netflix": "Agregar Contenido a Netflix",
+                "Título de la película/serie": "Título de la película/serie",
+                "URL de la Imagen": "URL de la Imagen",
+                "Funcionalidades": "Funcionalidades",
+                "Historial": "Historial",
+                "Marcadores": "Marcadores",
+                "Descargas": "Descargas",
+                "Configuración": "Configuración",
+                "Privacidad": "Privacidad",
+                "Extensiones": "Extensiones",
+                "Cerrar": "Cerrar"
+            },
+            fr: {
+                "navegador": "navigateur",
+                "Buscar en la web...": "Rechercher sur le web...",
+                "Buscar": "Rechercher",
+                "Recomendados para ti": "Recommandé pour vous",
+                "Agregar": "Ajouter",
+                "Páginas abiertas": "Pages ouvertes",
+                "Limpiar": "Effacer",
+                "Las páginas se abrirán automáticamente aquí": "Les pages s'ouvriront automatiquement ici",
+                "Agregar Nueva Sección": "Ajouter une nouvelle section",
+                "Autenticación Requerida": "Authentification Requise",
+                "Código de Seguridad": "Code de Sécurité",
+                "Ingresa el código de seguridad": "Entrez le code de sécurité",
+                "Cancelar": "Annuler",
+                "Confirmar": "Confirmer",
+                "Agregar Nuevo Acceso Rápido": "Ajouter un nouveau raccourci",
+                "Nombre (opcional)": "Nom (optionnel)",
+                "Nombre del icono (opcional)": "Nom de l'icône (optionnel)",
+                "URL": "URL",
+                "Tipo de Icono": "Type d'icône",
+                "Clase de Icono Personalizado": "Classe d'icône personnalisée",
+                "URL de la Imagen": "URL de l'image",
+                "Guardar": "Sauvegarder",
+                "Agregar Nueva Tendencia": "Ajouter une nouvelle tendance",
+                "Título": "Titre",
+                "Descripción": "Description",
+                "Fuente": "Source",
+                "Crear Nueva Sección": "Créer une nouvelle section",
+                "Título de la Sección": "Titre de la section",
+                "Ej: Películas, Juegos, Noticias": "Ex: Films, Jeux, Actualités",
+                "Tipo de Sección": "Type de section",
+                "Accesos Rápidos": "Accès rapides",
+                "Tendencias": "Tendances",
+                "Estilo Netflix": "Style Netflix",
+                "Crear Sección": "Créer une section",
+                "Agregar Contenido a Netflix": "Ajouter du contenu à Netflix",
+                "Título de la película/serie": "Titre du film/série",
+                "URL de la Imagen": "URL de l'image",
+                "Funcionalidades": "Fonctionnalités",
+                "Historial": "Historique",
+                "Marcadores": "Favoris",
+                "Descargas": "Téléchargements",
+                "Configuración": "Paramètres",
+                "Privacidad": "Confidentialité",
+                "Extensiones": "Extensions",
+                "Cerrar": "Fermer"
+            },
+            ht: {
+                "navegador": "navigatè",
+                "Buscar en la web...": "Chache sou entènèt la...",
+                "Buscar": "Chache",
+                "Recomendados para ti": "Rekòmande pou ou",
+                "Agregar": "Ajoute",
+                "Páginas abiertas": "Paj ouvri",
+                "Limpiar": "Netwaye",
+                "Las páginas se abrirán automáticamente aquí": "Paj yo ap louvri otomatikman isit la",
+                "Agregar Nueva Sección": "Ajoute Nouvo Seksyon",
+                "Autenticación Requerida": "Otorizasyon Obligatwa",
+                "Código de Seguridad": "Kòd Sekirite",
+                "Ingresa el código de seguridad": "Antre kòd sekirite a",
+                "Cancelar": "Anile",
+                "Confirmar": "Konfime",
+                "Agregar Nuevo Acceso Rápido": "Ajoute Nouvo Aksè Rapid",
+                "Nombre (opcional)": "Non (opsyonèl)",
+                "Nombre del icono (opcional)": "Non ikòn nan (opsyonèl)",
+                "URL": "URL",
+                "Tipo de Icono": "Kalite Ikòn",
+                "Clase de Icono Personalizado": "Klas Ikòn Pèsonalize",
+                "URL de la Imagen": "URL Imaj la",
+                "Guardar": "Sere",
+                "Agregar Nueva Tendencia": "Ajoute Nouvo Tandans",
+                "Título": "Tit",
+                "Descripción": "Deskripsyon",
+                "Fuente": "Sous",
+                "Crear Nueva Sección": "Kreye Nouvo Seksyon",
+                "Título de la Sección": "Tit Seksyon an",
+                "Ej: Películas, Juegos, Noticias": "Egzanp: Fim, Jwèt, Nouvèl",
+                "Tipo de Sección": "Kalite Seksyon",
+                "Accesos Rápidos": "Aksè Rapid",
+                "Tendencias": "Tandans",
+                "Estilo Netflix": "Style Netflix",
+                "Crear Sección": "Kreye Seksyon",
+                "Agregar Contenido a Netflix": "Ajoute Kontni nan Netflix",
+                "Título de la película/serie": "Tit fim/seri a",
+                "URL de la Imagen": "URL Imaj la",
+                "Funcionalidades": "Fonksyonalite",
+                "Historial": "Istorik",
+                "Marcadores": "Mak",
+                "Descargas": "Telechajman",
+                "Configuración": "Konfigirasyon",
+                "Privacidad": "Vi prive",
+                "Extensiones": "Ekstansyon",
+                "Cerrar": "Fèmen"
+            },
+            en: {
+                "navegador": "browser",
+                "Buscar en la web...": "Search the web...",
+                "Buscar": "Search",
+                "Recomendados para ti": "Recommended for you",
+                "Agregar": "Add",
+                "Páginas abiertas": "Open pages",
+                "Limpiar": "Clear",
+                "Las páginas se abrirán automáticamente aquí": "Pages will open automatically here",
+                "Agregar Nueva Sección": "Add New Section",
+                "Autenticación Requerida": "Authentication Required",
+                "Código de Seguridad": "Security Code",
+                "Ingresa el código de seguridad": "Enter the security code",
+                "Cancelar": "Cancel",
+                "Confirmar": "Confirm",
+                "Agregar Nuevo Acceso Rápido": "Add New Quick Access",
+                "Nombre (opcional)": "Name (optional)",
+                "Nombre del icono (opcional)": "Icon name (optional)",
+                "URL": "URL",
+                "Tipo de Icono": "Icon Type",
+                "Clase de Icono Personalizado": "Custom Icon Class",
+                "URL de la Imagen": "Image URL",
+                "Guardar": "Save",
+                "Agregar Nueva Tendencia": "Add New Trend",
+                "Título": "Title",
+                "Descripción": "Description",
+                "Fuente": "Source",
+                "Crear Nueva Sección": "Create New Section",
+                "Título de la Sección": "Section Title",
+                "Ej: Películas, Juegos, Noticias": "Ex: Movies, Games, News",
+                "Tipo de Sección": "Section Type",
+                "Accesos Rápidos": "Quick Access",
+                "Tendencias": "Trends",
+                "Estilo Netflix": "Netflix Style",
+                "Crear Sección": "Create Section",
+                "Agregar Contenido a Netflix": "Add Content to Netflix",
+                "Título de la película/serie": "Movie/Series Title",
+                "URL de la Imagen": "Image URL",
+                "Funcionalidades": "Features",
+                "Historial": "History",
+                "Marcadores": "Bookmarks",
+                "Descargas": "Downloads",
+                "Configuración": "Settings",
+                "Privacidad": "Privacy",
+                "Extensiones": "Extensions",
+                "Cerrar": "Close"
+            }
+        };
+
+        // Código de autenticación
+        const AUTH_CODE = 'HaitianPlayZ2025';
+        
+        // Cloudinary configuration
+        const CLOUDINARY_CLOUD_NAME = 'dzdufqcem';
+        const CLOUDINARY_BASE_URL = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+        
+        // Datos iniciales
+        let sections = [
+            {
+                id: 'quick-access',
+                title: 'Accesos rápidos',
+                type: 'quick',
+                items: [
+                    { name: "Google", url: "https://www.google.com", icon: "fab fa-google" },
+                    { name: "Facebook", url: "https://www.facebook.com", icon: "fab fa-facebook" },
+                    { name: "YouTube", url: "https://www.youtube.com", icon: "fab fa-youtube" },
+                    { name: "Twitter", url: "https://www.twitter.com", icon: "fab fa-twitter" },
+                    { name: "Gmail", url: "https://mail.google.com", icon: "fas fa-envelope" }
+                ]
+            },
+            {
+                id: 'trending',
+                title: 'Tendencias',
+                type: 'trending',
+                items: [
+                    { 
+                        title: "Películas & Series Animación", 
+                        desc: "Las mejores películas y series de animación este mes", 
+                        source: "cine.com", 
+                        url: "https://www.netflix.com",
+                        image: `${CLOUDINARY_BASE_URL}/w_150,h_150,c_fill,q_auto,f_auto/b_rgb:3498db/l_text:Arial_24_bold:Animación,co_rgb:ffffff/fl_layer_apply/v1638743196/sample.jpg`
+                    },
+                    { 
+                        title: "Elementos del Ejército capturan a 6 sujetos", 
+                        desc: "Operativo conjunto logra importantes detenciones", 
+                        source: "eluniversal.com.mx · 19h", 
+                        url: "https://www.eluniversal.com.mx",
+                        image: `${CLOUDINARY_BASE_URL}/w_150,h_150,c_fill,q_auto,f_auto/b_rgb:e74c3c/l_text:Arial_24_bold:Noticias,co_rgb:ffffff/fl_layer_apply/v1638743196/sample.jpg`
+                    }
+                ]
+            },
+            {
+                id: 'netflix',
+                title: 'Recomendados para ti',
+                type: 'netflix',
+                items: [
+                    { 
+                        title: "Avengers: Endgame", 
+                        desc: "Los Vengadores se reúnen para revertir el Chasquido de Thanos.", 
+                        image: `${CLOUDINARY_BASE_URL}/c_fill,h_250,w_180/v1638743196/sample.jpg`,
+                        url: "https://www.disneyplus.com" 
+                    },
+                    { 
+                        title: "The Batman", 
+                        desc: "Batman investiga la corrupción en Gotham City mientras persigue al Enigma.", 
+                        image: `${CLOUDINARY_BASE_URL}/c_fill,h_250,w_180/v1638743196/sample.jpg`,
+                        url: "https://www.hbomax.com" 
+                    },
+                    { 
+                        title: "Stranger Things", 
+                        desc: "Un grupo de niños se enfrenta a fuerzas sobrenaturales en su pequeño pueblo.", 
+                        image: `${CLOUDINARY_BASE_URL}/c_fill,h_250,w_180/v1638743196/sample.jpg`,
+                        url: "https://www.netflix.com" 
+                    },
+                    { 
+                        title: "The Mandalorian", 
+                        desc: "Un cazarrecompensas solitario trabaja en los confines de la galaxia.", 
+                        image: `${CLOUDINARY_BASE_URL}/c_fill,h_250,w_180/v1638743196/sample.jpg`,
+                        url: "https://www.disneyplus.com" 
+                    }
+                ]
+            }
+        ];
+
+        let openPages = [];
+        let currentEditingSection = null;
+        let currentLanguage = 'es';
+        let draggedSection = null;
+        let isDarkMode = true;
+
+        // Cargar datos desde localStorage si existen
+        function loadData() {
+            const savedSections = localStorage.getItem('haitianplayz_sections');
+            const savedPages = localStorage.getItem('haitianplayz_pages');
+            const savedLanguage = localStorage.getItem('haitianplayz_language');
+            const savedTheme = localStorage.getItem('haitianplayz_theme');
+            
+            if (savedSections) {
+                try {
+                    sections = JSON.parse(savedSections);
+                } catch (e) {
+                    console.error("Error parsing saved sections:", e);
+                    // Mantener las secciones por defecto si hay error
+                }
+            }
+            
+            if (savedPages) {
+                try {
+                    openPages = JSON.parse(savedPages);
+                } catch (e) {
+                    console.error("Error parsing saved pages:", e);
+                    openPages = [];
+                }
+            }
+            
+            if (savedLanguage) {
+                currentLanguage = savedLanguage;
+                document.querySelectorAll('.language-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLanguage);
+                });
+            }
+            
+            if (savedTheme) {
+                isDarkMode = savedTheme === 'dark';
+                document.body.classList.toggle('light-mode', !isDarkMode);
+                updateThemeIcon();
+            }
+        }
+
+        // Guardar datos en localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('haitianplayz_sections', JSON.stringify(sections));
+                localStorage.setItem('haitianplayz_pages', JSON.stringify(openPages));
+                localStorage.setItem('haitianplayz_language', currentLanguage);
+                localStorage.setItem('haitianplayz_theme', isDarkMode ? 'dark' : 'light');
+            } catch (e) {
+                console.error("Error saving data to localStorage:", e);
+                // Mostrar mensaje de error al usuario si es necesario
+            }
+        }
+
+        // Actualizar icono del tema
+        function updateThemeIcon() {
+            const themeIcon = document.querySelector('#theme-toggle i');
+            if (isDarkMode) {
+                themeIcon.className = 'fas fa-moon';
+            } else {
+                themeIcon.className = 'fas fa-sun';
+            }
+        }
+
+        // Traducir la página
+        function translatePage() {
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[currentLanguage][key]) {
+                    element.textContent = translations[currentLanguage][key];
+                }
+            });
+            
+            document.querySelectorAll('[data-translate-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-translate-placeholder');
+                if (translations[currentLanguage][key]) {
+                    element.placeholder = translations[currentLanguage][key];
+                }
+            });
+            
+            // Traducir opciones de selección
+            document.querySelectorAll('option[data-translate]').forEach(option => {
+                const key = option.getAttribute('data-translate');
+                if (translations[currentLanguage][key]) {
+                    option.textContent = translations[currentLanguage][key];
+                }
+            });
+        }
+
+        // Función para manejar errores de carga de imágenes
+        function handleImageError(img, fallbackType, text = '') {
+            // Crear una imagen de respaldo según el tipo
+            if (fallbackType === 'netflix') {
+                img.src = `${CLOUDINARY_BASE_URL}/c_fill,h_250,w_180/b_rgb:000000/l_text:Arial_24_bold:${encodeURIComponent(text)},co_rgb:ffffff/fl_layer_apply/v1638743196/sample.jpg`;
+            } else if (fallbackType === 'trending') {
+                img.src = `${CLOUDINARY_BASE_URL}/w_150,h_150,c_fill,q_auto,f_auto/b_rgb:3498db/l_text:Arial_20_bold:${encodeURIComponent(text)},co_rgb:ffffff/fl_layer_apply/v1638743196/sample.jpg`;
+            } else if (fallbackType === 'icon') {
+                // Para íconos, usar un ícono Font Awesome por defecto
+                img.style.display = 'none';
+                const iconElement = document.createElement('i');
+                iconElement.className = 'fas fa-link';
+                iconElement.style.fontSize = '1.8rem';
+                iconElement.style.color = 'var(--accent-primary)';
+                img.parentNode.appendChild(iconElement);
+            }
+        }
+
+        // Renderizar secciones
+        function renderSections() {
+            const container = document.getElementById('sections-container');
+            container.innerHTML = '';
+            
+            sections.forEach((section, sectionIndex) => {
+                let sectionElement;
+                
+                if (section.type === 'netflix') {
+                    sectionElement = document.createElement('div');
+                    sectionElement.className = 'netflix-section';
+                    sectionElement.id = section.id;
+                    sectionElement.draggable = true;
+                    sectionElement.setAttribute('data-index', sectionIndex);
+                    
+                    sectionElement.innerHTML = `
+                        <div class="delete-section" data-section="${sectionIndex}" data-type="section">
+                            <i class="fas fa-times"></i>
+                        </div>
+                        <div class="netflix-header">
+                            <h2 class="netflix-title">${section.title}</h2>
+                            <div>
+                                <button class="add-section-btn" data-section="${sectionIndex}">
+                                    <i class="fas fa-plus"></i> <span data-translate="Agregar">Agregar</span>
+                                </button>
+                                <span class="section-handle"><i class="fas fa-grip-vertical"></i></span>
+                            </div>
+                        </div>
+                        <div class="netflix-grid" id="netflix-grid-${sectionIndex}">
+                            ${section.items.map((item, itemIndex) => `
+                                <div class="netflix-item">
+                                    <div class="delete-icon" data-type="netflix-item" data-section="${sectionIndex}" data-item="${itemIndex}">
+                                        <i class="fas fa-times"></i>
+                                    </div>
+                                    <img src="${item.image}" alt="${item.title}" class="netflix-thumb" onerror="handleImageError(this, 'netflix', '${item.title.replace(/'/g, "\\'")}')">
+                                    <div class="netflix-item-info">
+                                        <div class="netflix-item-title">${item.title}</div>
+                                        <div class="netflix-item-desc">${item.desc}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    sectionElement = document.createElement('div');
+                    sectionElement.className = 'section';
+                    sectionElement.id = section.id;
+                    sectionElement.draggable = true;
+                    sectionElement.setAttribute('data-index', sectionIndex);
+                    
+                    let sectionContent = '';
+                    
+                    if (section.type === 'quick') {
+                        sectionContent = `
+                            <div class="delete-section" data-section="${sectionIndex}" data-type="section">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div class="section-header">
+                                <h3 class="section-title">${section.title}</h3>
+                                <div>
+                                    <button class="add-section-btn" data-section="${sectionIndex}">
+                                        <i class="fas fa-plus"></i> <span data-translate="Agregar">Agregar</span>
+                                    </button>
+                                    <span class="section-handle"><i class="fas fa-grip-vertical"></i></span>
+                                </div>
+                            </div>
+                            <div class="quick-icons" id="quick-icons-${sectionIndex}">
+                                ${section.items.map((item, itemIndex) => `
+                                    <div class="icon-item">
+                                        <div class="delete-icon" data-section="${sectionIndex}" data-item="${itemIndex}" data-type="quick">
+                                            <i class="fas fa-times"></i>
+                                        </div>
+                                        ${item.image ? 
+                                            `<img src="${item.image}" class="icon-img" alt="${item.name || 'Icono'}" onerror="handleImageError(this, 'icon', '${item.name || ''}')">` : 
+                                            `<i class="${item.icon}"></i>`
+                                        }
+                                        ${item.name ? `<span>${item.name}</span>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    } else {
+                        sectionContent = `
+                            <div class="delete-section" data-section="${sectionIndex}" data-type="section">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div class="section-header">
+                                <h3 class="section-title">${section.title}</h3>
+                                <div>
+                                    <button class="add-section-btn" data-section="${sectionIndex}">
+                                        <i class="fas fa-plus"></i> <span data-translate="Agregar">Agregar</span>
+                                    </button>
+                                    <span class="section-handle"><i class="fas fa-grip-vertical"></i></span>
+                                </div>
+                            </div>
+                            <div class="trending-content" id="trending-content-${sectionIndex}">
+                                ${section.items.map((item, itemIndex) => `
+                                    <div class="trending-item">
+                                        <div class="delete-trend" data-section="${sectionIndex}" data-item="${itemIndex}" data-type="trending">
+                                            <i class="fas fa-times"></i>
+                                        </div>
+                                        ${item.image ? `<img src="${item.image}" class="trending-img" alt="${item.title}" onerror="handleImageError(this, 'trending', '${item.title.replace(/'/g, "\\'")}')">` : ''}
+                                        <div class="trending-content">
+                                            <div class="trending-title">${item.title}</div>
+                                            <div class="trending-desc">${item.desc}</div>
+                                            <div class="trending-source">${item.source}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                    
+                    sectionElement.innerHTML = sectionContent;
+                }
+                
+                container.appendChild(sectionElement);
+                
+                // Agregar event listeners para los elementos de la sección
+                if (section.type === 'quick') {
+                    sectionElement.querySelectorAll('.icon-item').forEach((item, itemIndex) => {
+                        item.addEventListener('click', (e) => {
+                            if (!e.target.closest('.delete-icon')) {
+                                window.open(section.items[itemIndex].url, '_blank');
+                                openPage(section.items[itemIndex].name || "Acceso directo", section.items[itemIndex].url);
+                            }
+                        });
+                    });
+                } else if (section.type === 'trending') {
+                    sectionElement.querySelectorAll('.trending-item').forEach((item, itemIndex) => {
+                        item.addEventListener('click', (e) => {
+                            if (!e.target.closest('.delete-trend')) {
+                                window.open(section.items[itemIndex].url, '_blank');
+                                openPage(section.items[itemIndex].title, section.items[itemIndex].url);
+                            }
+                        });
+                    });
+                } else if (section.type === 'netflix') {
+                    sectionElement.querySelectorAll('.netflix-item').forEach((item, itemIndex) => {
+                        item.addEventListener('click', (e) => {
+                            if (!e.target.closest('.delete-icon')) {
+                                window.open(section.items[itemIndex].url, '_blank');
+                                openPage(section.items[itemIndex].title, section.items[itemIndex].url);
+                            }
+                        });
+                    });
+                }
+            });
+            
+            // Configurar drag and drop para las secciones
+            setupDragAndDrop();
+            
+            // Agregar event listeners para botones de eliminar
+            setupDeleteListeners();
+            
+            // Agregar event listeners para botones de agregar
+            document.querySelectorAll('.add-section-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const sectionIndex = parseInt(btn.getAttribute('data-section'));
+                    currentEditingSection = sectionIndex;
+                    
+                    if (sections[sectionIndex].type === 'quick') {
+                        document.getElementById('icon-modal').style.display = 'flex';
+                    } else if (sections[sectionIndex].type === 'netflix') {
+                        document.getElementById('netflix-modal').style.display = 'flex';
+                    } else {
+                        document.getElementById('trend-modal').style.display = 'flex';
+                    }
+                });
+            });
+            
+            translatePage();
+        }
+
+        // Configurar drag and drop para las secciones
+        function setupDragAndDrop() {
+            const sectionsContainer = document.getElementById('sections-container');
+            const sections = sectionsContainer.querySelectorAll('.section, .netflix-section');
+            
+            sections.forEach(section => {
+                section.addEventListener('dragstart', (e) => {
+                    draggedSection = section;
+                    setTimeout(() => {
+                        section.classList.add('dragging');
+                    }, 0);
+                });
+                
+                section.addEventListener('dragend', () => {
+                    draggedSection = null;
+                    section.classList.remove('dragging');
+                });
+            });
+            
+            sectionsContainer.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(sectionsContainer, e.clientY);
+                const draggable = document.querySelector('.dragging');
+                if (draggable) {
+                    if (afterElement == null) {
+                        sectionsContainer.appendChild(draggable);
+                    } else {
+                        sectionsContainer.insertBefore(draggable, afterElement);
+                    }
+                }
+            });
+            
+            sectionsContainer.addEventListener('drop', (e) => {
+                e.preventDefault();
+                // Reordenar las secciones en el array según su nuevo orden
+                const newSections = [];
+                const sectionElements = sectionsContainer.querySelectorAll('.section, .netflix-section');
+                
+                sectionElements.forEach(sectionEl => {
+                    const index = parseInt(sectionEl.getAttribute('data-index'));
+                    newSections.push(sections[index]);
+                });
+                
+                sections = newSections;
+                saveData();
+            });
+        }
+        
+        // Función auxiliar para drag and drop
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.section:not(.dragging), .netflix-section:not(.dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // Configurar listeners para eliminar elementos
+        function setupDeleteListeners() {
+            // Para eliminar secciones
+            document.querySelectorAll('.delete-section[data-type="section"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showAuthModal(() => {
+                        const sectionIndex = parseInt(btn.getAttribute('data-section'));
+                        sections.splice(sectionIndex, 1);
+                        saveData();
+                        renderSections();
+                    });
+                });
+            });
+            
+            // Para eliminar accesos rápidos
+            document.querySelectorAll('.delete-icon[data-type="quick"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showAuthModal(() => {
+                        const sectionIndex = parseInt(btn.getAttribute('data-section'));
+                        const itemIndex = parseInt(btn.getAttribute('data-item'));
+                        sections[sectionIndex].items.splice(itemIndex, 1);
+                        saveData();
+                        renderSections();
+                    });
+                });
+            });
+            
+            // Para eliminar tendencias
+            document.querySelectorAll('.delete-trend[data-type="trending"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showAuthModal(() => {
+                        const sectionIndex = parseInt(btn.getAttribute('data-section'));
+                        const itemIndex = parseInt(btn.getAttribute('data-item'));
+                        sections[sectionIndex].items.splice(itemIndex, 1);
+                        saveData();
+                        renderSections();
+                    });
+                });
+            });
+            
+            // Para eliminar elementos de Netflix
+            document.querySelectorAll('.delete-icon[data-type="netflix-item"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showAuthModal(() => {
+                        const sectionIndex = parseInt(btn.getAttribute('data-section'));
+                        const itemIndex = parseInt(btn.getAttribute('data-item'));
+                        sections[sectionIndex].items.splice(itemIndex, 1);
+                        saveData();
+                        renderSections();
+                    });
+                });
+            });
+        }
+
+        // Mostrar modal de autenticación
+        function showAuthModal(callback) {
+            document.getElementById('auth-modal').style.display = 'flex';
+            
+            document.getElementById('confirm-auth').onclick = function() {
+                const code = document.getElementById('auth-code').value;
+                if (code === AUTH_CODE) {
+                    document.getElementById('auth-modal').style.display = 'none';
+                    document.getElementById('auth-code').value = '';
+                    callback();
+                } else {
+                    alert('Código de seguridad incorrecto');
+                }
+            };
+            
+            document.getElementById('cancel-auth').onclick = function() {
+                document.getElementById('auth-modal').style.display = 'none';
+                document.getElementById('auth-code').value = '';
+            };
+        }
+
+        // Renderizar páginas abiertas
+        function renderOpenPages() {
+            const container = document.getElementById('open-pages');
+            container.innerHTML = '';
+            
+            if (openPages.length === 0) {
+                container.innerHTML = `
+                    <div class="page-item">
+                        <i class="fas fa-globe"></i>
+                        <span data-translate="Las páginas se abrirán automáticamente aquí">Las páginas se abrirán automáticamente aquí</span>
+                    </div>
+                `;
+                return;
+            }
+            
+            openPages.forEach((page, index) => {
+                const pageElement = document.createElement('div');
+                pageElement.className = 'page-item';
+                pageElement.innerHTML = `
+                    <i class="fas fa-globe"></i>
+                    <span>${page.title}</span>
+                    <div class="delete-icon" data-index="${index}"><i class="fas fa-times"></i></div>
+                `;
+                
+                pageElement.addEventListener('click', (e) => {
+                    if (!e.target.closest('.delete-icon')) {
+                        window.open(page.url, '_blank');
+                    }
+                });
+                
+                // Agregar event listener para eliminar página
+                pageElement.querySelector('.delete-icon').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openPages.splice(index, 1);
+                    saveData();
+                    renderOpenPages();
+                });
+                
+                container.appendChild(pageElement);
+            });
+            
+            translatePage();
+        }
+
+        // Abrir una página en el panel lateral
+        function openPage(title, url) {
+            openPages.push({ title, url });
+            if (openPages.length > 5) openPages.shift(); // Limitar a 5 páginas
+            saveData();
+            renderOpenPages();
+        }
+
+        // Mostrar modal de funcionalidad
+        function showFeatureModal(title, content) {
+            document.getElementById('feature-modal-title').textContent = title;
+            document.getElementById('feature-modal-content').innerHTML = content;
+            document.getElementById('feature-modal').style.display = 'flex';
+            translatePage();
+        }
+
+        // Inicializar la página
+        function init() {
+            loadData();
+            renderSections();
+            renderOpenPages();
+            translatePage();
+            
+            // Configurar búsqueda
+            document.querySelector('.search-button').addEventListener('click', () => {
+                const query = document.querySelector('.search-input').value;
+                if (query.trim() !== '') {
+                    window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                    openPage(`Búsqueda: ${query}`, `https://www.google.com/search?q=${encodeURIComponent(query)}`);
+                }
+            });
+            
+            document.querySelector('.search-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const query = document.querySelector('.search-input').value;
+                    if (query.trim() !== '') {
+                        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                        openPage(`Búsqueda: ${query}`, `https://www.google.com/search?q=${encodeURIComponent(query)}`);
+                    }
+                }
+            });
+            
+            // Configurar selector de idioma
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const lang = btn.getAttribute('data-lang');
+                    currentLanguage = lang;
+                    document.querySelectorAll('.language-btn').forEach(b => {
+                        b.classList.toggle('active', b === btn);
+                    });
+                    saveData();
+                    translatePage();
+                });
+            });
+            
+            // Configurar toggle de tema
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                isDarkMode = !isDarkMode;
+                document.body.classList.toggle('light-mode', !isDarkMode);
+                updateThemeIcon();
+                saveData();
+            });
+            
+            // Configurar modales
+            document.getElementById('add-new-section').addEventListener('click', () => {
+                showAuthModal(() => {
+                    document.getElementById('section-title').value = '';
+                    document.getElementById('section-type').value = 'quick';
+                    document.getElementById('section-modal').style.display = 'flex';
+                });
+            });
+            
+            document.getElementById('clear-pages').addEventListener('click', () => {
+                openPages = [];
+                saveData();
+                renderOpenPages();
+            });
+            
+            // Configurar modal de iconos
+            document.getElementById('icon-type').addEventListener('change', (e) => {
+                if (e.target.value === 'custom') {
+                    document.getElementById('custom-icon-group').style.display = 'block';
+                    document.getElementById('image-url-group').style.display = 'none';
+                } else if (e.target.value === 'image-url') {
+                    document.getElementById('custom-icon-group').style.display = 'none';
+                    document.getElementById('image-url-group').style.display = 'block';
+                } else {
+                    document.getElementById('custom-icon-group').style.display = 'none';
+                    document.getElementById('image-url-group').style.display = 'none';
+                }
+            });
+            
+            document.getElementById('cancel-icon').addEventListener('click', () => {
+                document.getElementById('icon-modal').style.display = 'none';
+            });
+            
+            document.getElementById('save-icon').addEventListener('click', () => {
+                const name = document.getElementById('icon-name').value;
+                const url = document.getElementById('icon-url').value;
+                const iconType = document.getElementById('icon-type').value;
+                
+                if (!url) {
+                    alert('Por favor, ingrese una URL.');
+                    return;
+                }
+                
+                let iconData = {};
+                
+                if (iconType === 'custom') {
+                    const customIcon = document.getElementById('custom-icon').value;
+                    if (!customIcon) {
+                        alert('Por favor, ingrese una clase de icono personalizado.');
+                        return;
+                    }
+                    iconData = { name, url, icon: customIcon };
+                } else if (iconType === 'image-url') {
+                    const imageUrl = document.getElementById('image-url').value;
+                    if (!imageUrl) {
+                        alert('Por favor, ingrese una URL de imagen.');
+                        return;
+                    }
+                    iconData = { name, url, image: imageUrl };
+                } else {
+                    iconData = { name, url, icon: iconType };
+                }
+                
+                sections[currentEditingSection].items.push(iconData);
+                saveData();
+                renderSections();
+                document.getElementById('icon-modal').style.display = 'none';
+            });
+            
+            // Configurar modal de tendencias
+            document.getElementById('cancel-trend').addEventListener('click', () => {
+                document.getElementById('trend-modal').style.display = 'none';
+            });
+            
+            document.getElementById('save-trend').addEventListener('click', () => {
+                const title = document.getElementById('trend-title').value;
+                const desc = document.getElementById('trend-desc').value;
+                const source = document.getElementById('trend-source').value;
+                const url = document.getElementById('trend-url').value;
+                
+                if (title && url) {
+                    sections[currentEditingSection].items.push({ title, desc, source, url });
+                    saveData();
+                    renderSections();
+                    document.getElementById('trend-modal').style.display = 'none';
+                } else {
+                    alert('Por favor, complete al menos el título y la URL.');
+                }
+            });
+            
+            // Configurar modal de sección
+            document.getElementById('cancel-section').addEventListener('click', () => {
+                document.getElementById('section-modal').style.display = 'none';
+            });
+            
+            document.getElementById('save-section').addEventListener('click', () => {
+                const title = document.getElementById('section-title').value;
+                const type = document.getElementById('section-type').value;
+                
+                if (title) {
+                    const newSection = {
+                        id: 'section-' + Date.now(),
+                        title: title,
+                        type: type,
+                        items: []
+                    };
+                    
+                    sections.push(newSection);
+                    saveData();
+                    renderSections();
+                    document.getElementById('section-modal').style.display = 'none';
+                } else {
+                    alert('Por favor, ingrese un título para la sección.');
+                }
+            });
+            
+            // Configurar modal de Netflix
+            document.getElementById('cancel-netflix').addEventListener('click', () => {
+                document.getElementById('netflix-modal').style.display = 'none';
+            });
+            
+            document.getElementById('save-netflix').addEventListener('click', () => {
+                const title = document.getElementById('netflix-title').value;
+                const desc = document.getElementById('netflix-desc').value;
+                const image = document.getElementById('netflix-image').value;
+                const url = document.getElementById('netflix-url').value;
+                
+                if (title && url) {
+                    const netflixSectionIndex = sections.findIndex(s => s.type === 'netflix');
+                    if (netflixSectionIndex !== -1) {
+                        sections[netflixSectionIndex].items.push({ title, desc, image, url });
+                    } else {
+                        sections.push({
+                            id: 'netflix-section',
+                            title: 'Recomendados para ti',
+                            type: 'netflix',
+                            items: [{ title, desc, image, url }]
+                        });
+                    }
+                    saveData();
+                    renderSections();
+                    document.getElementById('netflix-modal').style.display = 'none';
+                } else {
+                    alert('Por favor, complete al menos el título y la URL.');
+                }
+            });
+            
+            // Configurar modal de características
+            document.getElementById('cancel-feature').addEventListener('click', () => {
+                document.getElementById('feature-modal').style.display = 'none';
+            });
+            
+            // Configurar botones de funcionalidades
+            document.getElementById('history-btn').addEventListener('click', () => {
+                showFeatureModal(translations[currentLanguage]['Historial'] || 'Historial', `
+                    <p>${currentLanguage === 'es' ? 'Aquí se mostraría tu historial de navegación.' : 
+                      currentLanguage === 'fr' ? 'Ici s\'afficherait votre historique de navigation.' :
+                      currentLanguage === 'ht' ? 'Isit la ta montre istorik navigasyon ou.' :
+                      'Your browsing history would be displayed here.'}</p>
+                    <div class="form-group">
+                        <label for="history-search">${translations[currentLanguage]['Buscar'] || 'Buscar'}</label>
+                        <input type="text" id="history-search" placeholder="${translations[currentLanguage]['Buscar'] || 'Buscar'}...">
+                    </div>
+                    <div class="form-actions">
+                        <button class="cancel-btn" id="clear-history">${translations[currentLanguage]['Limpiar'] || 'Limpiar'} ${translations[currentLanguage]['Historial'] || 'Historial'}</button>
+                    </div>
+                `);
+            });
+            
+            document.getElementById('bookmarks-btn').addEventListener('click', () => {
+                showFeatureModal(translations[currentLanguage]['Marcadores'] || 'Marcadores', `
+                    <p>${currentLanguage === 'es' ? 'Administra tus marcadores savedos.' : 
+                      currentLanguage === 'fr' ? 'Gérez vos favoris enregistrés.' :
+                      currentLanguage === 'ht' ? 'Jere mak ou yo sove.' :
+                      'Manage your saved bookmarks.'}</p>
+                    <div class="form-group">
+                        <label for="bookmark-name">${translations[currentLanguage]['Nombre'] || 'Nombre'}</label>
+                        <input type="text" id="bookmark-name" placeholder="${translations[currentLanguage]['Nombre'] || 'Nombre'}">
+                    </div>
+                    <div class="form-group">
+                        <label for="bookmark-url">${translations[currentLanguage]['URL'] || 'URL'}</label>
+                        <input type="text" id="bookmark-url" placeholder="https://ejemplo.com">
+                    </div>
+                    <div class="form-actions">
+                        <button class="save-btn" id="add-bookmark">${translations[currentLanguage]['Agregar'] || 'Agregar'} ${translations[currentLanguage]['Marcadores'] || 'Marcadores'}</button>
+                    </div>
+                `);
+            });
+            
+            document.getElementById('downloads-btn').addEventListener('click', () => {
+                showFeatureModal(translations[currentLanguage]['Descargas'] || 'Descargas', `
+                    <p>${currentLanguage === 'es' ? 'Gestiona tus descargas.' : 
+                      currentLanguage === 'fr' ? 'Gérez vos téléchargements.' :
+                      currentLanguage === 'ht' ? 'Jere telechajman ou yo.' :
+                      'Manage your downloads.'}</p>
+                    <div class="trending-item">
+                        <i class="fas fa-file-pdf" style="font-size: 2rem;"></i>
+                        <div class="trending-content">
+                            <div class="trending-title">documento.pdf</div>
+                            <div class="trending-desc">${currentLanguage === 'es' ? 'Completado - 2.5 MB' : 
+                              currentLanguage === 'fr' ? 'Terminé - 2,5 Mo' :
+                              currentLanguage === 'ht' ? 'Konplete - 2.5 MB' :
+                              'Completed - 2.5 MB'}</div>
+                        </div>
+                    </div>
+                    <div class="trending-item">
+                        <i class="fas fa-file-video" style="font-size: 2rem;"></i>
+                        <div class="trending-content">
+                            <div class="trending-title">video.mp4</div>
+                            <div class="trending-desc">${currentLanguage === 'es' ? 'Descargando - 75%' : 
+                              currentLanguage === 'fr' ? 'Téléchargement - 75%' :
+                              currentLanguage === 'ht' ? 'Telechaje - 75%' :
+                              'Downloading - 75%'}</div>
+                        </div>
+                    </div>
+                `);
+            });
+            
+            document.getElementById('settings-btn').addEventListener('click', () => {
+                showFeatureModal(translations[currentLanguage]['Configuración'] || 'Configuración', `
+                    <p>${currentLanguage === 'es' ? 'Personaliza tu navegador.' : 
+                      currentLanguage === 'fr' ? 'Personnalisez votre navigateur.' :
+                      currentLanguage === 'ht' ? 'Personnalize navigatè w la.' :
+                      'Customize your browser.'}</p>
+                    <div class="form-group">
+                        <label for="search-engine">${currentLanguage === 'es' ? 'Motor de búsqueda predeterminado' : 
+                          currentLanguage === 'fr' ? 'Moteur de recherche par défaut' :
+                          currentLanguage === 'ht' ? 'Moto rechèch default' :
+                          'Default search engine'}</label>
+                        <select id="search-engine">
+                            <option value="google">Google</option>
+                            <option value="bing">Bing</option>
+                            <option value="yahoo">Yahoo</option>
+                            <option value="duckduckgo">DuckDuckGo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="homepage">${currentLanguage === 'es' ? 'Página de inicio' : 
+                          currentLanguage === 'fr' ? 'Page d\'accueil' :
+                          currentLanguage === 'ht' ? 'Paj dakèy' :
+                          'Homepage'}</label>
+                        <input type="text" id="homepage" placeholder="https://ejemplo.com">
+                    </div>
+                    <div class="form-actions">
+                        <button class="save-btn" id="save-settings">${translations[currentLanguage]['Guardar'] || 'Guardar'} ${translations[currentLanguage]['Configuración'] || 'Configuración'}</button>
+                    </div>
+                `);
+            });
+            
+            document.getElementById('privacy-btn').addEventListener('click', () => {
+                showFeatureModal(translations[currentLanguage]['Privacidad'] || 'Privacidad', `
+                    <p>${currentLanguage === 'es' ? 'Configura tus opciones de privacidad.' : 
+                      currentLanguage === 'fr' ? 'Configurez vos options de confidentialité.' :
+                      currentLanguage === 'ht' ? 'Konfigure opsyon vi prive ou.' :
+                      'Configure your privacy options.'}</p>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="block-trackers"> ${currentLanguage === 'es' ? 'Bloquear rastreadores' : 
+                              currentLanguage === 'fr' ? 'Bloquer les traqueurs' :
+                              currentLanguage === 'ht' ? 'Bloke tracker yo' :
+                              'Block trackers'}
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="block-ads"> ${currentLanguage === 'es' ? 'Bloquear anuncios' : 
+                              currentLanguage === 'fr' ? 'Bloquer les publicités' :
+                              currentLanguage === 'ht' ? 'Bloke piblisite yo' :
+                              'Block ads'}
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="clear-on-exit"> ${currentLanguage === 'es' ? 'Borrar datos al salir' : 
+                              currentLanguage === 'fr' ? 'Effacer les données à la sortie' :
+                              currentLanguage === 'ht' ? 'Efase done lè w kite' :
+                              'Clear data on exit'}
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button class="save-btn" id="save-privacy">${translations[currentLanguage]['Guardar'] || 'Guardar'}</button>
+                    </div>
+                `);
+            });
+            
+            document.getElementById('extensions-btn').addEventListener('click', () => {
+                showFeatureModal(translations[currentLanguage]['Extensiones'] || 'Extensiones', `
+                    <p>${currentLanguage === 'es' ? 'Administra tus extensiones.' : 
+                      currentLanguage === 'fr' ? 'Gérez vos extensions.' :
+                      currentLanguage === 'ht' ? 'Jere ekstansyon ou yo.' :
+                      'Manage your extensions.'}</p>
+                    <div class="trending-item">
+                        <i class="fas fa-shield-alt" style="font-size: 2rem;"></i>
+                        <div class="trending-content">
+                            <div class="trending-title">${currentLanguage === 'es' ? 'Bloqueador de anuncios' : 
+                              currentLanguage === 'fr' ? 'Blocker de publicités' :
+                              currentLanguage === 'ht' ? 'Bloke piblisite' :
+                              'Ad blocker'}</div>
+                            <div class="trending-desc">${currentLanguage === 'es' ? 'Activado' : 
+                              currentLanguage === 'fr' ? 'Activé' :
+                              currentLanguage === 'ht' ? 'Active' :
+                              'Enabled'}</div>
+                        </div>
+                    </div>
+                    <div class="trending-item">
+                        <i class="fas fa-language" style="font-size: 2rem;"></i>
+                        <div class="trending-content">
+                            <div class="trending-title">${currentLanguage === 'es' ? 'Traductor' : 
+                              currentLanguage === 'fr' ? 'Traducteur' :
+                              currentLanguage === 'ht' ? 'Traductè' :
+                              'Translator'}</div>
+                            <div class="trending-desc">${currentLanguage === 'es' ? 'Desactivado' : 
+                              currentLanguage === 'fr' ? 'Désactivé' :
+                              currentLanguage === 'ht' ? 'Dezaktive' :
+                              'Disabled'}</div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="save-btn" id="more-extensions">${currentLanguage === 'es' ? 'Más extensiones' : 
+                          currentLanguage === 'fr' ? 'Plus d\'extensions' :
+                          currentLanguage === 'ht' ? 'Plis ekstansyon' :
+                          'More extensions'}</button>
+                    </div>
+                `);
+            });
+        }
+
+        // Ejecutar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
